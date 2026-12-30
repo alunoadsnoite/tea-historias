@@ -23,6 +23,8 @@ Em **Configurações**, escolha o idioma da interface e o tema. O modo **Automá
 
 Instale o APK 1.3.1 sobre a versão instalada para manter o progresso, as histórias próprias, os favoritos e os ajustes.
 
+> **Estado:** em revisão para inclusão no F-Droid ([MR !58945](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/58945)) — ainda não está no catálogo.
+
 ## Desenvolver no Fedora
 
 Use Node.js 22.13 ou superior, JDK 17 e o Android SDK com o caminho configurado em `ANDROID_HOME`. Para este projeto, instale a plataforma Android 36, Build Tools 36.0.0, NDK 27.1.12297006 e CMake 3.22.1 pelo gerenciador do Android SDK.
