@@ -88,6 +88,23 @@ const messages = {
   progressError: ['Não foi possível salvar a leitura. Tente novamente.', 'Could not save your reading progress. Try again.', 'No se pudo guardar el progreso de lectura. Inténtalo de nuevo.', 'Impossible d’enregistrer votre progression. Réessayez.'],
 } satisfies Record<string, [string, string, string, string]>;
 
+const languageOrder: Language[] = ['pt', 'en', 'es', 'fr'];
+
+/**
+ * Idioma do sistema, limitado aos quatro que o app tem. Usado apenas no
+ * primeiro início: depois disso vale o que a pessoa escolher em Configurações.
+ */
+export function systemLanguage(): Language {
+  try {
+    const locale = new Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase();
+    const base = locale.split('-')[0];
+    if ((languageOrder as string[]).includes(base)) return base as Language;
+  } catch {
+    // Sem Intl disponível: cai no inglês, o mais neutro dos quatro.
+  }
+  return 'en';
+}
+
 const index = { pt: 0, en: 1, es: 2, fr: 3 } as const;
 export type Message = keyof typeof messages;
 
