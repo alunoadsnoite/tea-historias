@@ -7,7 +7,7 @@ export type Scene = { illustration: string; title: string; text: string };
 export type Progress = { position: number; completed: number };
 export type Database = Pick<SQLiteDatabase, 'execAsync' | 'runAsync' | 'getAllAsync' | 'getFirstAsync'>;
 
-export async function initialize(db: SQLiteDatabase) {
+export async function initialize(db: SQLiteDatabase, language: Language = 'pt') {
   await db.execAsync('PRAGMA foreign_keys = ON;');
   await db.withExclusiveTransactionAsync(async (tx) => {
     const version = await tx.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
@@ -61,10 +61,12 @@ export async function initialize(db: SQLiteDatabase) {
         language TEXT NOT NULL CHECK (language IN ('pt', 'en', 'es', 'fr')),
         theme TEXT NOT NULL CHECK (theme IN ('light', 'dark', 'system'))
       );
-      INSERT INTO app_settings (id, language, theme) VALUES (1, 'pt', 'light')
-        ON CONFLICT(id) DO NOTHING;
-      PRAGMA user_version = 4;
     `);
+    await tx.runAsync(
+      "INSERT INTO app_settings (id, language, theme) VALUES (1, ?, 'light') ON CONFLICT(id) DO NOTHING",
+      language,
+    );
+    await tx.execAsync('PRAGMA user_version = 4;');
   });
 }
 

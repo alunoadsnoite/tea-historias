@@ -2,7 +2,8 @@ import { openDatabaseAsync } from 'expo-sqlite';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, ActivityIndicator, Alert, Appearance, BackHandler, findNodeHandle, Image, Linking,
+  AccessibilityInfo, ActivityIndicator, Alert, Appearance, BackHandler, findNodeHandle, Image,
+  KeyboardAvoidingView, Linking, Platform,
   Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, TextInput, useColorScheme, View,
 } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
@@ -11,7 +12,7 @@ import {
   deleteStory, initialize, loadAppSettings, loadLibrary, loadSettings, loadStory, saveAppSettings, saveProgress, saveSettings, saveStory, setFavorite, themeOptions,
 } from './src/database';
 import type { AppSettings, Draft, Listing, ReadingSettings, Scene } from './src/database';
-import { languages, translate } from './src/i18n';
+import { languages, systemLanguage, translate } from './src/i18n';
 import type { Language, Message } from './src/i18n';
 import { pickScenePhoto, removeUnusedScenePhotos, scenePhoto } from './src/scene-photos';
 import { getStoryTranslation } from './src/story-translations';
@@ -113,6 +114,7 @@ function AppContent() {
       await action();
     } catch {
       setError(message);
+      scroller.current?.scrollTo({ y: 0, animated: false });
     } finally {
       pending.current = false;
       setBusy(false);
@@ -122,7 +124,7 @@ function AppContent() {
   function start() {
     void perform(async () => {
       db.current ??= await openDatabaseAsync('tea-historias.db');
-      await initialize(db.current);
+      await initialize(db.current, systemLanguage());
       await removeUnusedScenePhotos(db.current);
       setSettings(await loadSettings(db.current));
       setAppSettings(await loadAppSettings(db.current));
@@ -364,6 +366,10 @@ function AppContent() {
     <StylesContext.Provider value={styles}>
       <SafeAreaView style={styles.safe}>
         <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
+        <KeyboardAvoidingView
+          style={styles.fill}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
         <ScrollView ref={scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{t(error)}</Text> : null}
           {editor ? (
@@ -527,6 +533,7 @@ function AppContent() {
             </>
           )}
         </ScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </StylesContext.Provider>
   );
@@ -576,6 +583,7 @@ function Field({ label, value, change, multiline }: {
 function createStyles(theme: typeof lightTheme) {
   return StyleSheet.create({
     safe: { flex: 1, backgroundColor: theme.canvas },
+    fill: { flex: 1 },
     content: { padding: 20, gap: 16, width: '100%', maxWidth: 640, alignSelf: 'center' },
     brand: { flexDirection: 'row', gap: 12, alignItems: 'center' },
     logo: { width: 46, height: 46, borderRadius: 12 },
