@@ -31,6 +31,14 @@ export async function pickScenePhoto() {
   } while (destination.exists);
 
   source.copy(destination);
+  // The image picker keeps its own copy in the app cache. Removing it here is
+  // what makes the promise in the editor true: once the scene or the story is
+  // deleted, no copy of the photo is left on the device.
+  try {
+    if (source.uri.startsWith(Paths.cache.uri)) source.delete();
+  } catch {
+    // The photo stays usable even if the cached copy cannot be removed.
+  }
   return destination.name;
 }
 
